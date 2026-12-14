@@ -1,149 +1,353 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pengukur Running Time · Tubes AKA</title>
-<style>
-:root{
-  /* Satu kolom: kontrol di atas, tabel dan grafik berdampingan, hasil siap salin di bawah */
-  --navy:#2b2a8f; --red:#c00000; --green:#1e9e6a; --ink:#1f1f2e; --muted:#5b5b75; --line:#dcdcee; --bg:#f4f4fb; --paper:#fff;
-  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "Courier New", monospace;
-  color-scheme: light;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body)}
-main{max-width:1080px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:16px}
-header h1{margin:0 0 4px;font-size:24px;color:var(--navy)}
-header p{margin:0;color:var(--muted);max-width:70ch;line-height:1.5}
-.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--navy);color:#fff}
-button.alt{background:#ececf8;color:var(--navy)}
-button:disabled{opacity:.6;cursor:wait}
-button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
-.grid{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}
-@media (max-width:800px){.grid{grid-template-columns:1fr}}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
-th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right}
-th{background:var(--navy);color:#fff;text-align:right}
-th:first-child,td:first-child{text-align:left}
-canvas{width:100%;height:340px;display:block}
-.legend{display:flex;gap:16px;font-size:13px;margin-top:6px}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
-pre{background:#1e1e3f;color:#e8e8ff;border-radius:10px;padding:12px;font-family:var(--mono);font-size:13px;overflow-x:auto;margin:8px 0 0;white-space:pre}
-.status{font-size:14px;color:var(--muted)}
-.note{font-size:13px;color:var(--muted);line-height:1.5}
-</style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tubes AKA — Jumlah &amp; Maksimum Nilai Kuis</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
-<main>
-  <header>
-    <h1>Pengukur Running Time: Iteratif vs Rekursif</h1>
-    <p>Template Tugas Besar Analisis Kompleksitas Algoritma. Ganti algoritma contoh di <code>src/algoritma.js</code> dengan algoritma dari nomor studi kasus kelompokmu, lalu klik <b>Jalankan pengukuran</b>.</p>
-  </header>
+    <div class="wadah">
+        <header class="header">
+            <div>
+                <span class="label-kecil">Analisis Kompleksitas Algoritma</span>
+                <h1>Jumlah &amp; Maksimum Nilai Kuis</h1>
+                <p>Perbandingan Iteratif dan Rekursif (bagi dua berbasis indeks) pada nilai kuis 0–100.</p>
+            </div>
+            <div class="badge-mode" id="badgeMode">MODE: -</div>
+        </header>
 
-  <section class="box">
-    <div class="row">
-      <button id="run" type="button">Jalankan pengukuran</button>
-      <button id="copy" class="alt" type="button" disabled>Salin tabel (Markdown)</button>
-      <span class="status" id="status" role="status">Algoritma contoh: menjumlahkan elemen array (O(n)).</span>
+        <!-- AREA INPUT -->
+        <section class="kartu">
+            <h2 class="kartu-judul">Pengaturan Input &amp; Skenario Data</h2>
+            <p class="kartu-sub">Pilih skenario ukuran data dan kondisi array, lalu jalankan pengukuran waktu.</p>
+
+            <div class="kontrol-grid">
+                <div class="form-grup">
+                    <label for="pilihanSkenario">Ukuran Data (n)</label>
+                    <select id="pilihanSkenario" onchange="toggleInputCustom()">
+                        <option value="demo">Demo Cepat (n = 20 nilai kuis)</option>
+                        <option value="benchmark" selected>Benchmark Lengkap (1.000 – 1.000.000)</option>
+                        <option value="custom">Input Ukuran n Sendiri</option>
+                    </select>
+                </div>
+
+                <div class="form-grup tersembunyi" id="grupCustomN">
+                    <label for="inputCustomN">Nilai n (1 – 1.000.000)</label>
+                    <input type="number" id="inputCustomN" min="1" max="1000000" value="5000" />
+                </div>
+
+                <div class="form-grup">
+                    <label for="pilihanKondisi">Kondisi Dataset</label>
+                    <select id="pilihanKondisi">
+                        <option value="acak" selected>Acak (0–100)</option>
+                        <option value="best">Terurut Menurun (Best Case Maksimum)</option>
+                        <option value="worst">Terurut Naik (Worst Case Maksimum)</option>
+                    </select>
+                </div>
+
+                <div class="tombol-grup">
+                    <button type="button" class="btn-utama" onclick="jalankan()">Generate &amp; Jalankan</button>
+                    <button type="button" class="btn-sekunder" onclick="bersihkan()">Reset Hasil</button>
+                </div>
+            </div>
+        </section>
+        <!-- AREA INPUT -->
+
+        <!-- RINGKASAN HASIL -->
+        <section class="ringkasan-grid">
+            <div class="stat-box">
+                <div class="stat-label" id="labelHasil">Hasil Perhitungan</div>
+                <div class="stat-nilai nilai-hijau" id="nilaiHasil">-</div>
+                <div class="stat-ket" id="ketValidasi">Menunggu hasil eksekusi...</div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-label">Rata-rata Iteratif</div>
+                <div class="stat-nilai nilai-kuning" id="waktuIter">-</div>
+                <div class="stat-ket" id="ketUlangIter">Pengulangan: -</div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-label">Rata-rata Rekursif</div>
+                <div class="stat-nilai nilai-biru" id="waktuRek">-</div>
+                <div class="stat-ket" id="ketUlangRek">Bagi dua (indeks kiri–kanan)</div>
+            </div>
+        </section>
+        <!-- RINGKASAN HASIL -->
+
+        <!-- PRATINJAU ARRAY -->
+        <section class="kartu">
+            <h2 class="kartu-judul">Pratinjau Dataset Nilai Kuis (0–100)</h2>
+            <div class="kotak-array" id="pratinjauArray">Belum ada data yang dibangkitkan.</div>
+        </section>
+        <!-- PRATINJAU ARRAY -->
+
+        <!-- TABEL RUNNING TIME -->
+        <section class="kartu">
+            <h2 class="kartu-judul">Tabel Hasil Running Time</h2>
+            <div class="bungkus-tabel">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ukuran (n)</th>
+                            <th>Ulang</th>
+                            <th>Iteratif (ms)</th>
+                            <th>Rekursif (ms)</th>
+                            <th>Selisih (ms)</th>
+                            <th>Hasil Output</th>
+                        </tr>
+                    </thead>
+                    <tbody id="isiTabel">
+                        <tr>
+                            <td colspan="6" class="kosong">Klik "Generate &amp; Jalankan" untuk melihat hasil.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <!-- TABEL RUNNING TIME -->
+
+        <!-- GRAFIK -->
+        <section class="grafik-grid">
+            <div class="kartu">
+                <h2 class="kartu-judul">Grafik Perbandingan Running Time (ms)</h2>
+                <p class="kartu-sub" id="ketGrafikGaris">Menampilkan rata-rata waktu eksekusi per ukuran n.</p>
+                <div class="wadah-canvas">
+                    <canvas id="grafikWaktu"></canvas>
+                </div>
+            </div>
+
+            <div class="kartu">
+                <h2 class="kartu-judul">Selisih Waktu: Rekursif − Iteratif (ms)</h2>
+                <p class="kartu-sub">Nilai positif menunjukkan rekursif membutuhkan waktu lebih lama.</p>
+                <div class="wadah-canvas">
+                    <canvas id="grafikSelisih"></canvas>
+                </div>
+            </div>
+        </section>
+        <!-- GRAFIK -->
     </div>
-    <p class="note">Yang diukur hanya proses algoritma dengan <code>performance.now()</code>, diulang beberapa kali lalu dirata-rata. Data dibuat ulang untuk setiap n, dan dipakai sama untuk kedua versi supaya adil.</p>
-  </section>
 
-  <section class="grid">
-    <div class="box">
-      <table id="tbl">
-        <thead><tr><th>n</th><th>Iteratif (ms)</th><th>Rekursif (ms)</th></tr></thead>
-        <tbody><tr><td colspan="3" style="text-align:left;color:var(--muted)">Belum ada hasil. Klik Jalankan pengukuran.</td></tr></tbody>
-      </table>
-    </div>
-    <div class="box">
-      <canvas id="cv" aria-label="Grafik running time"></canvas>
-      <div class="legend"><span style="--c:#2b2a8f">Iteratif</span><span style="--c:#c00000">Rekursif</span></div>
-    </div>
-  </section>
+    <script src="algoritma.js"></script>
+    <script>
+        let grafikWaktu = null;
+        let grafikSelisih = null;
 
-  <section class="box">
-    <b>Tabel untuk README (bagian 7)</b>
-    <pre id="md">| n (ukuran masukan) | Iteratif (ms) | Rekursif (ms) |
-|---|---|---|</pre>
-  </section>
-</main>
+        document.getElementById("badgeMode").textContent =
+            `MODE: ${MODE.toUpperCase()} | ULANG: ${ULANG}x`;
+        document.getElementById("labelHasil").textContent =
+            MODE === "jumlah" ? "Total Nilai Kuis" : "Nilai Kuis Tertinggi";
 
-<script src="algoritma.js"></script>
-<script>
-(() => {
-  "use strict";
-  const $ = id => document.getElementById(id);
-  let hasil = [];
+        function toggleInputCustom() {
+            const skenario = document.getElementById("pilihanSkenario").value;
+            document.getElementById("grupCustomN").classList.toggle("tersembunyi", skenario !== "custom");
+        }
 
-  function ukur(fn, data) {
-    let total = 0;
-    for (let k = 0; k < ULANG; k++) {
-      const t0 = performance.now();
-      fn(data);
-      total += performance.now() - t0;
-    }
-    return total / ULANG;
-  }
+        function ambilDaftarN() {
+            const skenario = document.getElementById("pilihanSkenario").value;
+            if (skenario === "demo") return [20];
+            if (skenario === "custom") {
+                const nilai = parseInt(document.getElementById("inputCustomN").value, 10);
+                const validN = Number.isFinite(nilai) && nilai > 0 ? Math.min(nilai, 1000000) : 20;
+                return [validN];
+            }
+            return UKURAN_N;
+        }
 
-  function gambar() {
-    const cv = $("cv"), dpr = window.devicePixelRatio || 1;
-    cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
-    const c = cv.getContext("2d"); c.scale(dpr, dpr);
-    const W = cv.clientWidth, H = cv.clientHeight, L = 64, R = 16, Tp = 16, B = 44;
-    c.clearRect(0, 0, W, H);
-    if (!hasil.length) return;
-    const maxN = Math.max(...hasil.map(h => h.n)), maxT = Math.max(...hasil.flatMap(h => [h.it, h.rek])) * 1.1 || 1;
-    const X = n => L + (n / maxN) * (W - L - R), Y = t => H - B - (t / maxT) * (H - B - Tp);
-    c.strokeStyle = "#e2e2ee"; c.fillStyle = "#5b5b75"; c.font = "12px system-ui"; c.lineWidth = 1;
-    for (let i = 0; i <= 4; i++) {
-      const t = maxT * i / 4, y = Y(t);
-      c.beginPath(); c.moveTo(L, y); c.lineTo(W - R, y); c.stroke();
-      c.textAlign = "right"; c.fillText(t.toFixed(t < 1 ? 3 : 1) + " ms", L - 6, y + 4);
-    }
-    c.textAlign = "center";
-    let lastX = -1e9;
-    hasil.forEach(h => { const x = X(h.n); if (x - lastX < 34) return; lastX = x; c.fillText(h.n >= 1000 ? (h.n / 1000) + "k" : h.n, x, H - B + 18); });
-    c.fillText("n (ukuran masukan)", L + (W - L - R) / 2, H - 6);
-    [["it", "#2b2a8f"], ["rek", "#c00000"]].forEach(([k, col]) => {
-      c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2.5; c.beginPath();
-      hasil.forEach((h, i) => (i ? c.lineTo : c.moveTo).call(c, X(h.n), Y(h[k])));
-      c.stroke();
-      hasil.forEach(h => { c.beginPath(); c.arc(X(h.n), Y(h[k]), 3.5, 0, 7); c.fill(); });
-    });
-  }
+        function prosesSatuUkuran(n, kondisi) {
+            let totalIter = 0;
+            let totalRek = 0;
+            let hasilIter = 0;
+            let hasilRek = 0;
+            let sampelData = [];
 
-  function tampil() {
-    const tb = $("tbl").querySelector("tbody"); tb.textContent = "";
-    hasil.forEach(h => {
-      const tr = document.createElement("tr");
-      [h.n.toLocaleString("id-ID"), h.it.toFixed(4), h.rek.toFixed(4)].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
-      tb.appendChild(tr);
-    });
-    $("md").textContent = "| n (ukuran masukan) | Iteratif (ms) | Rekursif (ms) |\n|---|---|---|\n" + hasil.map(h => `| ${h.n} | ${h.it.toFixed(4)} | ${h.rek.toFixed(4)} |`).join("\n");
-    gambar();
-  }
+            for (let r = 0; r < ULANG; r++) {
+                // Data identik dipakai untuk iteratif & rekursif pada tiap putaran
+                const data = buatDataSkenario(n, kondisi);
+                if (r === ULANG - 1) sampelData = data;
 
-  $("run").onclick = async () => {
-    $("run").disabled = true; $("copy").disabled = true; hasil = [];
-    for (const n of UKURAN_N) {
-      $("status").textContent = `Mengukur n = ${n.toLocaleString("id-ID")}…`;
-      await new Promise(r => setTimeout(r, 30));
-      const data = buatData(n);
-      if (versiIteratif(data) !== versiRekursif(data)) { $("status").textContent = `Hasil iteratif dan rekursif BERBEDA pada n = ${n}. Periksa algoritmamu.`; $("run").disabled = false; return; }
-      try { hasil.push({ n, it: ukur(versiIteratif, data), rek: ukur(versiRekursif, data) }); }
-      catch (e) { $("status").textContent = `Gagal pada n = ${n}: ${e.message}. Rekursi terlalu dalam? Kurangi n atau ubah rekursinya.`; break; }
-      tampil();
-    }
-    $("status").textContent = `Selesai: ${hasil.length} ukuran n diukur, masing-masing diulang ${ULANG} kali. Hasil iteratif dan rekursif sama ✓`;
-    $("run").disabled = false; $("copy").disabled = !hasil.length;
-  };
-  $("copy").onclick = () => navigator.clipboard.writeText($("md").textContent).then(() => $("status").textContent = "Tabel tersalin. Tempel di README bagian 7.", () => $("status").textContent = "Tidak bisa menyalin otomatis. Blok teks di kotak bawah lalu salin manual.");
-  window.addEventListener("resize", gambar);
-})();
-</script>
+                const runIter = ukurFungsi(versiIteratif, data);
+                const runRek = ukurFungsi(versiRekursif, data);
+
+                totalIter += runIter.waktuMs;
+                totalRek += runRek.waktuMs;
+                hasilIter = runIter.hasil;
+                hasilRek = runRek.hasil;
+            }
+
+            const rataIter = +(totalIter / ULANG).toFixed(4);
+            const rataRek = +(totalRek / ULANG).toFixed(4);
+            const selisih = +(rataRek - rataIter).toFixed(4);
+
+            return { n, ulang: ULANG, rataIter, rataRek, selisih, hasilIter, hasilRek, sampelData };
+        }
+
+        function jalankan() {
+            const daftarN = ambilDaftarN();
+            const kondisi = document.getElementById("pilihanKondisi").value;
+            const daftarHasil = daftarN.map((n) => prosesSatuUkuran(n, kondisi));
+            const terakhir = daftarHasil[daftarHasil.length - 1];
+
+            document.getElementById("nilaiHasil").textContent =
+                terakhir.hasilIter.toLocaleString("id-ID");
+            document.getElementById("ketValidasi").textContent =
+                terakhir.hasilIter === terakhir.hasilRek
+                    ? `Valid: hasil iteratif & rekursif sama (n = ${terakhir.n.toLocaleString("id-ID")})`
+                    : `Peringatan: iteratif (${terakhir.hasilIter}) != rekursif (${terakhir.hasilRek})`;
+
+            document.getElementById("waktuIter").textContent = `${terakhir.rataIter.toFixed(4)} ms`;
+            document.getElementById("ketUlangIter").textContent = `Rata-rata ${ULANG}x run • kondisi: ${kondisi}`;
+
+            document.getElementById("waktuRek").textContent = `${terakhir.rataRek.toFixed(4)} ms`;
+            document.getElementById("ketUlangRek").textContent = `Rata-rata ${ULANG}x run • kondisi: ${kondisi}`;
+
+            const cuplikan = terakhir.sampelData.slice(0, 20);
+            const sisa = terakhir.sampelData.length - cuplikan.length;
+            document.getElementById("pratinjauArray").textContent =
+                `[ ${cuplikan.join(", ")}${sisa > 0 ? `, ... (+${sisa.toLocaleString("id-ID")} elemen lagi)` : ""} ]`;
+
+            document.getElementById("ketGrafikGaris").textContent =
+                daftarHasil.length === 1
+                    ? "1 titik data diuji — titik penanda ditampilkan agar mudah dibaca."
+                    : "Kurva pertumbuhan waktu eksekusi seiring bertambahnya ukuran n.";
+
+            renderTabel(daftarHasil);
+            renderGrafik(daftarHasil);
+        }
+
+        function renderTabel(daftarHasil) {
+            const tbody = document.getElementById("isiTabel");
+            tbody.innerHTML = daftarHasil.map((item) => `
+        <tr>
+          <td class="mono">${item.n.toLocaleString("id-ID")}</td>
+          <td class="mono">${item.ulang}x</td>
+          <td class="mono nilai-kuning">${item.rataIter.toFixed(4)} ms</td>
+          <td class="mono nilai-biru">${item.rataRek.toFixed(4)} ms</td>
+          <td class="mono">${item.selisih >= 0 ? "+" : ""}${item.selisih.toFixed(4)} ms</td>
+          <td class="mono nilai-hijau">${item.hasilIter.toLocaleString("id-ID")}</td>
+        </tr>
+      `).join("");
+        }
+
+        function renderGrafik(daftarHasil) {
+            const labels = daftarHasil.map((d) => d.n.toLocaleString("id-ID"));
+            const dataIter = daftarHasil.map((d) => d.rataIter);
+            const dataRek = daftarHasil.map((d) => d.rataRek);
+            const dataSelisih = daftarHasil.map((d) => d.selisih);
+
+            if (grafikWaktu) grafikWaktu.destroy();
+            if (grafikSelisih) grafikSelisih.destroy();
+
+            grafikWaktu = new Chart(document.getElementById("grafikWaktu"), {
+                type: "line",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: "Iteratif (ms)",
+                            data: dataIter,
+                            borderColor: "#f59e0b",
+                            backgroundColor: "rgba(245, 158, 11, 0.25)",
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            borderWidth: 2,
+                            tension: 0.2
+                        },
+                        {
+                            label: "Rekursif (ms)",
+                            data: dataRek,
+                            borderColor: "#38bdf8",
+                            backgroundColor: "rgba(56, 189, 248, 0.25)",
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            borderWidth: 2,
+                            tension: 0.2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: { labels: { color: "#f1f5f9" } }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: "#94a3b8" },
+                            grid: { color: "#233046" }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grace: "15%",
+                            ticks: {
+                                color: "#94a3b8",
+                                callback: (val) => `${Number(val).toFixed(2)}`
+                            },
+                            grid: { color: "#233046" },
+                            title: { display: true, text: "Waktu (ms)", color: "#94a3b8" }
+                        }
+                    }
+                }
+            });
+
+            grafikSelisih = new Chart(document.getElementById("grafikSelisih"), {
+                type: "bar",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: "Selisih (Rekursif - Iteratif) ms",
+                            data: dataSelisih,
+                            backgroundColor: "rgba(59, 130, 246, 0.65)",
+                            borderColor: "#3b82f6",
+                            borderWidth: 1,
+                            maxBarThickness: 72
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: "#f1f5f9" } }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: "#94a3b8" },
+                            grid: { color: "#233046" }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grace: "15%",
+                            ticks: {
+                                color: "#94a3b8",
+                                callback: (val) => `${Number(val).toFixed(2)}`
+                            },
+                            grid: { color: "#233046" },
+                            title: { display: true, text: "Selisih (ms)", color: "#94a3b8" }
+                        }
+                    }
+                }
+            });
+        }
+
+        function bersihkan() {
+            document.getElementById("nilaiHasil").textContent = "-";
+            document.getElementById("ketValidasi").textContent = "Menunggu hasil eksekusi...";
+            document.getElementById("waktuIter").textContent = "-";
+            document.getElementById("waktuRek").textContent = "-";
+            document.getElementById("pratinjauArray").textContent = "Belum ada data yang dibangkitkan.";
+            document.getElementById("isiTabel").innerHTML =
+                `<tr><td colspan="6" class="kosong">Klik "Generate &amp; Jalankan" untuk melihat hasil.</td></tr>`;
+            if (grafikWaktu) grafikWaktu.destroy();
+            if (grafikSelisih) grafikSelisih.destroy();
+        }
+    </script>
 </body>
+
 </html>

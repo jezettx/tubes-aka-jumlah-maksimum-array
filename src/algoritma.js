@@ -12,10 +12,12 @@ function jumlahIteratif(data) {
 }
 
 function jumlahRekursif(data, kiri = 0, kanan = data.length - 1) {
-  if (kiri > kanan) return 0;                 // base case: kosong
-  if (kiri === kanan) return data[kiri];      // base case: satu elemen
+  if (kiri > kanan) return 0;
+  if (kiri === kanan) return data[kiri];
   const tengah = Math.floor((kiri + kanan) / 2);
-  return jumlahRekursif(data, kiri, tengah) + jumlahRekursif(data, tengah + 1, kanan);
+  return (
+    jumlahRekursif(data, kiri, tengah) + jumlahRekursif(data, tengah + 1, kanan)
+  );
 }
 
 // ---------- MAKSIMUM ----------
@@ -30,7 +32,7 @@ function maksIteratif(data) {
 }
 
 function maksRekursif(data, kiri = 0, kanan = data.length - 1) {
-  if (kiri === kanan) return data[kiri];      // base case: satu elemen
+  if (kiri === kanan) return data[kiri]; // base case: satu elemen
   const tengah = Math.floor((kiri + kanan) / 2);
   const mKiri = maksRekursif(data, kiri, tengah);
   const mKanan = maksRekursif(data, tengah + 1, kanan);
@@ -45,7 +47,6 @@ function versiRekursif(data) {
   return MODE === "jumlah" ? jumlahRekursif(data) : maksRekursif(data);
 }
 
-// Data uji: nilai kuis simulasi 0 sampai 100
 function buatData(n) {
   const data = new Array(n);
   for (let i = 0; i < n; i++) data[i] = Math.floor(Math.random() * 101);
@@ -54,3 +55,21 @@ function buatData(n) {
 
 const UKURAN_N = [1000, 5000, 10000, 50000, 100000, 500000, 1000000];
 const ULANG = 5;
+
+// ---------- Pembantu Skenario & Pengukuran untuk UI ----------
+function buatDataSkenario(n, skenario = "acak") {
+  const arr = buatData(n);
+  if (skenario === "best") {
+    arr.sort((a, b) => b - a);
+  } else if (skenario === "worst") {
+    arr.sort((a, b) => a - b);
+  }
+  return arr;
+}
+
+function ukurFungsi(fn, data) {
+  const mulai = performance.now();
+  const hasil = fn(data);
+  const selesai = performance.now();
+  return { hasil, waktuMs: selesai - mulai };
+}
